@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WardBook · Plataforma Clínica</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --navy: #1A2B4C;
+            --white-ice: #F8FAFC;
+            --mustard: #F5B041;
+            --light-blue: #D6EAF8;
+            --text-dark: #1E293B;
+            --text-gray: #475569;
+            --border-radius: 14px;
+            --shadow: 0 8px 24px rgba(26, 43, 76, 0.08);
+            --card-bg: #ffffff;
+            --border-light: #e6edf4;
+            --checkbox-accent: #2c6b9e;
+            --progress-bg: #eef2f6;
+            --success: #27ae60;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--white-ice);
+            color: var(--text-dark);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ---------- CABEÇALHO ---------- */
+        .navbar {
+            background-color: var(--navy);
+            padding: 14px 0;
+            border-bottom: 4px solid var(--mustard);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            cursor: default;
+        }
+        .logo span {
+            color: var(--mustard);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            cursor: pointer;
+        }
+        .nav-links a:hover {
+            color: var(--mustard);
+        }
+        .nav-links .active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .nav-links .perfil-link {
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 400;
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+            padding-left: 18px;
+        }
+        .nav-links .perfil-link:hover {
+            color: var(--mustard);
+        }
+
+        .search-wrapper {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            padding: 0 16px;
+            transition: background 0.2s;
+            flex: 1 1 240px;
+            max-width: 320px;
+        }
+        .search-wrapper:focus-within {
+            background: rgba(255, 255, 255, 0.20);
+        }
+        .search-wrapper input {
+            background: transparent;
+            border: none;
+            padding: 8px 0;
+            color: #fff;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+        }
+        .search-wrapper input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .search-wrapper .search-icon {
+            color: rgba(255, 255, 255, 0.5);
+            margin-right: 8px;
+            font-size: 1rem;
+        }
+
+        /* ---------- CONTEÚDO PRINCIPAL ---------- */
+        .main-content {
+            flex: 1;
+            padding: 24px 0 30px;
+        }
+        .page {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ---------- DASHBOARD ---------- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+        .stat-card .stat-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-gray);
+            letter-spacing: 0.3px;
+        }
+        .stat-card .stat-value {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+        .stat-card .stat-change {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-top: 2px;
+        }
+        .stat-card .stat-change .up {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .dashboard-two-col {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 28px;
+            margin-bottom: 32px;
+        }
+        @media (max-width: 1024px) {
+            .dashboard-two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards de disciplinas na dashboard - maiores */
+        .discipline-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+        }
+        .discipline-mini {
+            background: var(--white-ice);
+            padding: 20px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            text-align: center;
+            cursor: pointer;
+            transition: border 0.2s, background 0.2s, transform 0.15s;
+        }
+        .discipline-mini:hover {
+            border-color: var(--mustard);
+            background: #fff6e8;
+            transform: translateY(-2px);
+        }
+        .discipline-mini .name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--navy);
+        }
+        .discipline-mini .count {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+
+        /* Cronograma compacto (dashboard) */
+        .schedule-compact {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 16px 18px 8px 18px;
+            border: 1px solid var(--border-light);
+            max-height: 580px;
+            overflow-y: auto;
+        }
+        .schedule-compact .week-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .schedule-compact .week-nav .week-indicator {
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 1rem;
+        }
+        .schedule-compact .week-nav .nav-buttons button {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 4px 14px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .schedule-compact .week-nav .nav-buttons button:hover {
+            background: #1f3a62;
+        }
+        .schedule-compact .week-nav .nav-buttons button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .day-row {
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 12px;
+        }
+        .day-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .day-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--navy);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .day-label .progress-count {
+            font-weight: 400;
+            font-size: 0.75rem;
+            color: var(--text-gray);
+        }
+        .progress-track {
+            width: 80px;
+            height: 4px;
+            background: var(--progress-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .progress-track .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--checkbox-accent);
+            border-radius: 8px;
+            transition: width 0.2s;
+        }
+
+        .day-item {
+            background: var(--white-ice);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 6px;
+            border-left: 3px solid var(--light-blue);
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+        .day-item:hover {
+            background: #edf3f9;
+        }
+        .day-item.done {
+            border-left-color: var(--success);
+            background: #f0faf4;
+        }
+        .day-item .discipline {
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--navy);
+            background: rgba(245, 176, 65, 0.12);
+            padding: 0 8px;
+            border-radius: 50px;
+            display: inline-block;
+            border: 1px solid var(--mustard);
+        }
+        .day-item .topic {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            margin: 2px 0 4px 0;
+        }
+        .check-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            margin-top: 4px;
+        }
+        .check-group label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-gray);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .check-group input[type="checkbox"] {
+            width: 14px;
+            height: 14px;
+            accent-color: var(--checkbox-accent);
+            cursor: pointer;
+        }
+        .check-group .date-tag {
+            font-size: 0.6rem;
+            color: var(--text-gray);
+            background: var(--progress-bg);
+            padding: 0 6px;
+            border-radius: 10px;
+            margin-left: 2px;
+        }
+
+        /* Calendário */
+        .calendar-panel {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 16px 14px;
+            border: 1px solid var(--border-light);
+            align-self: start;
+        }
+        .calendar-panel h3 {
+            font-size: 1rem;
+            color: var(--navy);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .calendar-nav button {
+            background: transparent;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            padding: 2px 10px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--navy);
+            font-size: 0.8rem;
+        }
+        .calendar-nav button:hover {
+            background: var(--light-blue);
+        }
+        .calendar-nav .month-year {
+            font-weight: 700;
+            color: var(--navy);
+            font-size: 0.9rem;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+            text-align: center;
+        }
+        .calendar-grid .weekday {
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: var(--text-gray);
+            padding: 4px 0;
+        }
+        .calendar-grid .day-cell {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            background: var(--white-ice);
+            border-radius: 6px;
+            position: relative;
+            padding: 2px;
+            min-height: 32px;
+        }
+        .calendar-grid .day-cell.other-month {
+            color: #b0c0d0;
+            background: transparent;
+        }
+        .calendar-grid .day-cell .markers {
+            display: flex;
+            gap: 2px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 1px;
+        }
+        .calendar-grid .day-cell .markers .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-conteudo {
+            background: #2c6b9e;
+        }
+        .dot-questoes {
+            background: #e67e22;
+        }
+        .dot-revisao1 {
+            background: var(--success);
+        }
+        .dot-revisao2 {
+            background: #8e44ad;
+        }
+        .dot-feito {
+            background: #2ecc71;
+        }
+
+        .calendar-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 12px;
+            margin-top: 10px;
+            font-size: 0.65rem;
+            color: var(--text-gray);
+        }
+        .calendar-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .calendar-legend .legend-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* ---------- PÁGINA DE DISCIPLINAS (lista) ---------- */
+        .disciplines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+            margin-top: 16px;
+        }
+        .disc-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px 20px;
+            box-shadow: var(--shadow);
+            border-top: 4px solid var(--light-blue);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .disc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(26, 43, 76, 0.12);
+        }
+        .disc-card h3 {
+            color: var(--navy);
+            font-size: 1.3rem;
+        }
+        .disc-card p {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+        .disc-card .badge {
+            display: inline-block;
+            background: var(--white-ice);
+            color: var(--text-gray);
+            font-size: 0.7rem;
+            padding: 2px 12px;
+            border-radius: 50px;
+            margin-top: 8px;
+        }
+
+        /* ---------- PÁGINA DE DETALHE DA DISCIPLINA ---------- */
+        .disciplina-detalhe-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .disciplina-detalhe-header .back-btn {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .disciplina-detalhe-header .back-btn:hover {
+            background: #1f3a62;
+        }
+        .disciplina-detalhe-header h2 {
+            color: var(--navy);
+            font-size: 1.8rem;
+        }
+
+        .aulas-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .aula-item {
+            background: var(--card-bg);
+            padding: 16px 18px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--mustard);
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .aula-item .aula-titulo {
+            font-weight: 600;
+            color: var(--navy);
+            font-size: 1rem;
+        }
+        .aula-item .aula-id {
+            font-size: 0.7rem;
+            color: var(--text-gray);
+        }
+        .aula-item .aula-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+        .aula-item .aula-actions button {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 4px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .aula-item .aula-actions button:hover {
+            background: #1f3a62;
+        }
+        .aula-item .aula-actions .btn-questoes {
+            background: var(--mustard);
+            color: var(--navy);
+        }
+        .aula-item .aula-actions .btn-questoes:hover {
+            background: #e6a03a;
+        }
+
+        /* ---------- PÁGINA DE AULA ---------- */
+        .aula-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 28px 32px;
+            box-shadow: var(--shadow);
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .aula-container .breadcrumb {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 12px;
+        }
+        .aula-container .breadcrumb span {
+            cursor: pointer;
+            color: var(--mustard);
+            font-weight: 500;
+        }
+        .aula-container .breadcrumb span:hover {
+            text-decoration: underline;
+        }
+        .aula-container .aula-id {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--mustard);
+            background: #fef3e2;
+            padding: 2px 12px;
+            border-radius: 50px;
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
+        }
+        .aula-container h2 {
+            font-size: 1.8rem;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+        .aula-container .aula-disciplina {
+            color: var(--text-gray);
+            margin-bottom: 16px;
+        }
+        .aula-container .aula-body {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-dark);
+        }
+        .aula-container .aula-body h3 {
+            font-size: 1.3rem;
+            margin: 20px 0 10px;
+            color: var(--navy);
+        }
+        .aula-container .aula-body p {
+            margin-bottom: 10px;
+        }
+        .aula-container .aula-body ul {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+        .aula-container .aula-body .highlight {
+            background: #fef3e2;
+            padding: 14px 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--mustard);
+            margin: 12px 0;
+        }
+        .aula-container .aula-actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .aula-container .aula-actions button {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 8px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .aula-container .aula-actions button:hover {
+            background: #1f3a62;
+        }
+        .aula-container .aula-actions .btn-questoes-aula {
+            background: var(--mustard);
+            color: var(--navy);
+        }
+        .aula-container .aula-actions .btn-questoes-aula:hover {
+            background: #e6a03a;
+        }
+
+        /* ---------- PÁGINA CRONOGRAMA COMPLETO ---------- */
+        .schedule-full {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px 24px 12px 24px;
+            border: 1px solid var(--border-light);
+        }
+        .schedule-full .week-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .schedule-full .week-nav .week-indicator {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--navy);
+        }
+        .schedule-full .week-nav .nav-buttons button {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .schedule-full .week-nav .nav-buttons button:hover {
+            background: #1f3a62;
+        }
+        .schedule-full .week-nav .nav-buttons button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .schedule-full .day-row {
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 18px;
+        }
+        .schedule-full .day-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .schedule-full .day-label {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--navy);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .schedule-full .day-label .day-progress {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-gray);
+            background: var(--progress-bg);
+            padding: 2px 14px;
+            border-radius: 50px;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+        .schedule-full .progress-track {
+            width: 100px;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: middle;
+            margin-left: 6px;
+        }
+        .schedule-full .progress-track .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--checkbox-accent);
+            border-radius: 8px;
+            transition: width 0.25s ease;
+        }
+        .schedule-full .day-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .schedule-full .day-item {
+            background: var(--white-ice);
+            border-radius: 10px;
+            padding: 14px 16px;
+            border-left: 4px solid var(--light-blue);
+            transition: background 0.2s;
+        }
+        .schedule-full .day-item:hover {
+            background: #edf3f9;
+        }
+        .schedule-full .day-item .discipline {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--navy);
+            display: inline-block;
+            border: 2px solid var(--mustard);
+            padding: 0 12px;
+            border-radius: 50px;
+            background: rgba(245, 176, 65, 0.08);
+        }
+        .schedule-full .day-item .topic {
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .schedule-full .check-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .schedule-full .check-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-gray);
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.15s;
+        }
+        .schedule-full .check-group label:hover {
+            color: var(--navy);
+        }
+        .schedule-full .check-group input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--checkbox-accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .schedule-full .check-group .date-tag {
+            font-size: 0.7rem;
+            color: var(--text-gray);
+            background: var(--progress-bg);
+            padding: 0 8px;
+            border-radius: 12px;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+        .schedule-full .day-item.done {
+            border-left-color: var(--success);
+            background: #f0faf4;
+        }
+
+        .schedule-full-with-calendar {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 28px;
+            margin-top: 16px;
+        }
+        @media (max-width: 1024px) {
+            .schedule-full-with-calendar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ---------- PÁGINA QUESTÕES ---------- */
+        .questoes-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--border-light);
+            padding-bottom: 8px;
+        }
+        .questoes-tabs button {
+            background: transparent;
+            border: none;
+            padding: 8px 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-gray);
+            cursor: pointer;
+            border-radius: 50px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .questoes-tabs button.active {
+            background: var(--navy);
+            color: #fff;
+        }
+        .questoes-tabs button:hover:not(.active) {
+            background: var(--white-ice);
+        }
+        .questoes-tab-content {
+            display: none;
+        }
+        .questoes-tab-content.active {
+            display: block;
+        }
+
+        /* ----- Criar Simulado ----- */
+        .simulador-disciplinas {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .simulador-disciplina {
+            border-bottom: 1px solid var(--border-light);
+            padding: 8px 0;
+        }
+        .simulador-disciplina:last-child {
+            border-bottom: none;
+        }
+        .simulador-disciplina .disc-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .simulador-disciplina .disc-header input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--checkbox-accent);
+            cursor: pointer;
+        }
+        .simulador-disciplina .disc-header .disc-nome {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--navy);
+        }
+        .simulador-disciplina .disc-header .toggle-aulas {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            background: var(--white-ice);
+            border: 1px solid var(--border-light);
+            border-radius: 50px;
+            padding: 2px 12px;
+            cursor: pointer;
+        }
+        .simulador-disciplina .disc-header .toggle-aulas:hover {
+            background: var(--light-blue);
+        }
+        .simulador-disciplina .aulas-lista {
+            margin-left: 32px;
+            margin-top: 6px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .simulador-disciplina .aulas-lista.aberta {
+            display: flex;
+        }
+        .simulador-disciplina .aulas-lista label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            cursor: pointer;
+        }
+        .simulador-disciplina .aulas-lista input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--checkbox-accent);
+            cursor: pointer;
+        }
+        .simulador-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .simulador-actions .btn-primary {
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .simulador-actions .btn-primary:hover {
+            background: #1f3a62;
+        }
+        .simulador-actions .btn-secondary {
+            background: var(--white-ice);
+            color: var(--navy);
+            border: 1px solid var(--border-light);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .simulador-actions .btn-secondary:hover {
+            background: var(--light-blue);
+        }
+
+        .simulado-resultado {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-top: 16px;
+        }
+        .simulado-resultado .questao {
+            border-bottom: 1px solid var(--border-light);
+            padding: 16px 0;
+        }
+        .simulado-resultado .questao:last-child {
+            border-bottom: none;
+        }
+        .simulado-resultado .questao .enunciado {
+            font-weight: 500;
+        }
+        .simulado-resultado .questao .alternativas {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .simulado-resultado .questao .alternativas label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .simulado-resultado .questao .alternativas input[type="radio"] {
+            accent-color: var(--navy);
+        }
+        .simulado-resultado .questao .resposta-correta {
+            margin-top: 6px;
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        /* ----- Banco de Questões ----- */
+        .banco-filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+        .banco-filtros input,
+        .banco-filtros select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            font-size: 0.9rem;
+            flex: 1 1 180px;
+        }
+        .banco-questoes-list {
+            display: grid;
+            gap: 12px;
+        }
+        .questao-item {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--light-blue);
+        }
+        .questao-item .q-disciplina {
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--navy);
+            background: rgba(245, 176, 65, 0.12);
+            padding: 0 8px;
+            border-radius: 50px;
+            display: inline-block;
+            border: 1px solid var(--mustard);
+        }
+        .questao-item .q-aula {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-left: 8px;
+        }
+        .questao-item .q-enunciado {
+            font-weight: 500;
+            margin: 6px 0 4px;
+        }
+        .questao-item .q-alternativas {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            margin-left: 12px;
+        }
+        .questao-item .q-resposta {
+            font-size: 0.85rem;
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* ---------- PÁGINAS PLACEHOLDER ---------- */
+        .placeholder-page {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px 32px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .placeholder-page h2 {
+            color: var(--navy);
+            font-size: 1.6rem;
+        }
+        .placeholder-page p {
+            color: var(--text-gray);
+            margin-top: 8px;
+        }
+
+        /* ---------- RODAPÉ ---------- */
+        .footer {
+            background-color: var(--navy);
+            color: rgba(255, 255, 255, 0.7);
+            padding: 20px 0;
+            margin-top: auto;
+            border-top: 4px solid var(--mustard);
+        }
+        .footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .footer .logo-footer {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #ffffff;
+        }
+        .footer .logo-footer span {
+            color: var(--mustard);
+        }
+        .footer .credit {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.85rem;
+        }
+        .footer .credit strong {
+            color: var(--mustard);
+            font-weight: 600;
+        }
+
+        /* ---------- RESPONSIVIDADE ---------- */
+        @media (max-width: 768px) {
+            .navbar .container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .nav-links {
+                gap: 12px 18px;
+                padding-top: 6px;
+                width: 100%;
+                justify-content: center;
+            }
+            .nav-links .perfil-link {
+                border-left: none;
+                padding-left: 0;
+            }
+            .search-wrapper {
+                max-width: 100%;
+            }
+            .dashboard-two-col {
+                grid-template-columns: 1fr;
+            }
+            .schedule-compact {
+                max-height: none;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .schedule-full .day-item .topic {
+                font-size: 1rem;
+            }
+            .schedule-full-with-calendar {
+                grid-template-columns: 1fr;
+            }
+            .disciplines-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .aulas-list {
+                grid-template-columns: 1fr;
+            }
+            .simulador-disciplina .aulas-lista {
+                margin-left: 16px;
+            }
+        }
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 12px;
+            }
+            .stat-card .stat-value {
+                font-size: 1.5rem;
+            }
+            .discipline-mini-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .schedule-full {
+                padding: 12px 12px 4px 12px;
+            }
+            .disciplina-detalhe-header {
+                flex-wrap: wrap;
+            }
+            .disciplines-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== CABEÇALHO ===== -->
+    <header class="navbar">
+        <div class="container">
+            <div class="logo">Ward<span>Book</span></div>
+            <ul class="nav-links">
+                <li><a class="active" data-page="dashboard">Dashboard</a></li>
+                <li><a data-page="disciplinas">Disciplinas</a></li>
+                <li><a data-page="questoes">Questões</a></li>
+                <li><a data-page="cronograma">Cronograma</a></li>
+                <li><a class="perfil-link" data-page="perfil">Perfil</a></li>
+            </ul>
+            <div class="search-wrapper">
+                <span class="search-icon">&#128269;</span>
+                <input type="text" id="globalSearch" placeholder="Pesquisar..." />
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== CONTEÚDO PRINCIPAL ===== -->
+    <main class="main-content container">
+
+        <!-- PÁGINA: DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="dashboard-two-col">
+                <div>
+                    <h3 style="font-size:1.1rem;color:var(--navy);margin-bottom:12px;">Disciplinas em destaque</h3>
+                    <div class="discipline-mini-grid" id="destaquesGrid"></div>
+                    <div style="margin-top:24px;">
+                        <h3 style="font-size:1.1rem;color:var(--navy);margin-bottom:8px;">Cronograma da semana</h3>
+                        <div class="schedule-compact" id="scheduleCompact"></div>
+                    </div>
+                </div>
+                <div class="calendar-panel" id="calendarPanel">
+                    <h3>Calendário de atividades</h3>
+                    <div class="calendar-nav">
+                        <button id="calPrev">&#9664;</button>
+                        <span class="month-year" id="calMonthYear">Julho 2025</span>
+                        <button id="calNext">&#9654;</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                    <div class="calendar-legend" id="calendarLegend">
+                        <span class="legend-item"><span class="dot dot-conteudo"></span> Conteúdo</span>
+                        <span class="legend-item"><span class="dot dot-questoes"></span> Questões</span>
+                        <span class="legend-item"><span class="dot dot-revisao1"></span> Revisão 1</span>
+                        <span class="legend-item"><span class="dot dot-revisao2"></span> Revisão 2</span>
+                        <span class="legend-item"><span class="dot dot-feito"></span> Feito</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA: DISCIPLINAS (lista) -->
+        <section class="page" id="page-disciplinas">
+            <h2 style="font-size:1.6rem;color:var(--navy);">Disciplinas</h2>
+            <p style="color:var(--text-gray);margin-bottom:8px;">Clique em uma disciplina para ver todas as suas aulas.</p>
+            <div class="disciplines-grid" id="disciplinasGrid"></div>
+        </section>
+
+        <!-- PÁGINA: DETALHE DA DISCIPLINA -->
+        <section class="page" id="page-disciplina-detalhe">
+            <div class="disciplina-detalhe-header">
+                <button class="back-btn" id="voltarDisciplinas">&#8592; Voltar</button>
+                <h2 id="disciplinaDetalheTitulo">Cardiologia</h2>
+            </div>
+            <div id="aulasDaDisciplina" class="aulas-list"></div>
+        </section>
+
+        <!-- PÁGINA: AULA -->
+        <section class="page" id="page-aula">
+            <div class="aula-container" id="aulaContainer"></div>
+        </section>
+
+        <!-- PÁGINA: QUESTÕES -->
+        <section class="page" id="page-questoes">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                <h2 style="font-size:1.6rem;color:var(--navy);">Questões</h2>
+                <button class="btn-secondary" id="voltarDaQuestoes" style="background:var(--white-ice);border:1px solid var(--border-light);padding:6px 16px;border-radius:50px;font-weight:600;cursor:pointer;">&#8592; Voltar</button>
+            </div>
+            <div class="questoes-tabs">
+                <button class="active" data-tab="simulador">Criar Simulado</button>
+                <button data-tab="banco">Banco de Questões</button>
+            </div>
+
+            <!-- Aba Criar Simulado -->
+            <div class="questoes-tab-content active" id="tab-simulador">
+                <div style="margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+                    <span style="font-weight:600;">Selecione as disciplinas e aulas:</span>
+                    <button class="btn-secondary" id="selecionarTodasDisciplinas" style="padding:4px 14px;">Selecionar todas</button>
+                    <button class="btn-secondary" id="desmarcarTodasDisciplinas" style="padding:4px 14px;">Desmarcar todas</button>
+                </div>
+                <div class="simulador-disciplinas" id="simuladorDisciplinasContainer">
+                    <!-- preenchido via JS -->
+                </div>
+                <div class="simulador-actions">
+                    <button class="btn-primary" id="gerarSimuladoBtn">Gerar Simulado</button>
+                </div>
+                <div id="simuladoResultado" class="simulado-resultado" style="display:none;"></div>
+            </div>
+
+            <!-- Aba Banco de Questões -->
+            <div class="questoes-tab-content" id="tab-banco">
+                <div class="banco-filtros">
+                    <input type="text" id="buscaQuestoes" placeholder="Buscar por palavra-chave ou aula..." />
+                    <select id="filtroDisciplinaQuestoes">
+                        <option value="todas">Todas as disciplinas</option>
+                    </select>
+                </div>
+                <div id="bancoQuestoesList" class="banco-questoes-list"></div>
+            </div>
+        </section>
+
+        <!-- PÁGINA: CRONOGRAMA COMPLETO -->
+        <section class="page" id="page-cronograma">
+            <h2 style="font-size:1.6rem;color:var(--navy);margin-bottom:12px;">Cronograma Semanal</h2>
+            <div class="schedule-full-with-calendar">
+                <div class="schedule-full" id="scheduleFull"></div>
+                <div class="calendar-panel" id="calendarPanelCrono">
+                    <h3>Calendário de atividades</h3>
+                    <div class="calendar-nav">
+                        <button id="calPrevCrono">&#9664;</button>
+                        <span class="month-year" id="calMonthYearCrono">Julho 2025</span>
+                        <button id="calNextCrono">&#9654;</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGridCrono"></div>
+                    <div class="calendar-legend" id="calendarLegendCrono">
+                        <span class="legend-item"><span class="dot dot-conteudo"></span> Conteúdo</span>
+                        <span class="legend-item"><span class="dot dot-questoes"></span> Questões</span>
+                        <span class="legend-item"><span class="dot dot-revisao1"></span> Revisão 1</span>
+                        <span class="legend-item"><span class="dot dot-revisao2"></span> Revisão 2</span>
+                        <span class="legend-item"><span class="dot dot-feito"></span> Feito</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PÁGINA: PERFIL (placeholder) -->
+        <section class="page" id="page-perfil">
+            <div class="placeholder-page">
+                <h2>Perfil</h2>
+                <p>Informações do usuário e configurações.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== RODAPÉ ===== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="logo-footer">Ward<span>Book</span></div>
+            <div class="credit">by <strong>Darwin Barbosa</strong></div>
+        </div>
+    </footer>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // --------------------------------------------------------------
+            // 1. DADOS – Disciplinas e Tópicos (cronograma)
+            // --------------------------------------------------------------
+            const CRONO_DATA = {
+                cardiology: {
+                    label: 'Cardiologia',
+                    topics: [
+                        'Fisiologia do Músculo Cardíaco e Ciclo Cardíaco',
+                        'Excitabilidade Rítmica e Sistema de Condução',
+                        'Hipertensão Arterial Sistêmica (HAS) — Fisiopatologia e Diagnóstico',
+                        'Hipertensão Arterial — Tratamento e Crise Hipertensiva',
+                        'Aterosclerose, Dislipidemias e Prevenção Cardiovascular',
+                        'Síndrome Coronariana Aguda (SCA) — Diagnóstico e Estratificação',
+                        'Síndrome Coronariana Aguda — Tratamento',
+                        'Síndrome Coronariana Crônica (Angina Estável)',
+                        'Insuficiência Cardíaca — Fisiopatologia e Diagnóstico',
+                        'Insuficiência Cardíaca — Tratamento',
+                        'Arritmias — Bradiarritmias e Distúrbios de Condução',
+                        'Arritmias — Taquiarritmias Supraventriculares',
+                        'Arritmias — Taquiarritmias Ventriculares e Síncope',
+                        'Valvopatias — Estenose e Insuficiência Mitral e Aórtica',
+                        'Endocardite Infecciosa e Miocardite/Pericardite',
+                        'Doenças da Aorta e Emergências Vasculares',
+                        'Cardiologia na Gestação e Cardiopatias Congênitas do Adulto',
+                        'Revisão dos tópicos mais cobrados (Arritmias, HAS, SCA, IC, Valvopatias) + Questões',
+                        'Revisão de emergências cardiovasculares (SCA, FA, TV, Crise hipertensiva) + Simulado'
+                    ]
+                },
+                pneumology: {
+                    label: 'Pneumologia',
+                    topics: [
+                        'Fisiologia da Ventilação e Mecânica Respiratória',
+                        'Difusão, Perfusão e Relação Ventilação/Perfusão (V/Q)',
+                        'Asma — Fisiopatologia e Diagnóstico',
+                        'Asma — Tratamento e Exacerbação',
+                        'Doença Pulmonar Obstrutiva Crônica (DPOC) — Fisiopatologia e Diagnóstico',
+                        'DPOC — Tratamento e Exacerbação',
+                        'Tabagismo e Cessação do Tabagismo',
+                        'Pneumonia Adquirida na Comunidade (PAC)',
+                        'Pneumonia Hospitalar (PAH) e Associada à Ventilação (PAV)',
+                        'Tromboembolismo Pulmonar (TEP)',
+                        'Tuberculose Pulmonar',
+                        'Câncer de Pulmão',
+                        'Doenças Pulmonares Intersticiais (DPI) — Fibrose Pulmonar Idiopática',
+                        'Doenças Pleurais — Derrame Pleural e Empiema',
+                        'Doenças Ocupacionais — Pneumoconioses',
+                        'Insuficiência Respiratória Aguda e Ventilação Mecânica',
+                        'Doenças Respiratórias na Gestação e Pneumologia Pediátrica',
+                        'Revisão dos tópicos mais cobrados (Asma, DPOC, TEP, Pneumonia, Câncer) + Questões',
+                        'Revisão de emergências respiratórias (Crise asmática, Exacerbação DPOC, IRA) + Simulado'
+                    ]
+                },
+                nephrology: {
+                    label: 'Nefrologia',
+                    topics: [
+                        'Fisiologia Renal: Filtração Glomerular e Fluxo Sanguíneo Renal',
+                        'Fisiologia Renal: Reabsorção e Secreção Tubular',
+                        'Distúrbios do Sódio e da Água: Hiponatremia e Hipernatremia',
+                        'Distúrbios do Potássio: Hipocalemia e Hipercalemia',
+                        'Distúrbios do Equilíbrio Acidobásico',
+                        'Glomerulopatias: Síndrome Nefrítica',
+                        'Glomerulopatias: Síndrome Nefrótica',
+                        'Lesão Renal Aguda (LRA) — Diagnóstico e Classificação',
+                        'Lesão Renal Aguda (LRA) — Tratamento e Indicações de Diálise',
+                        'Doença Renal Crônica (DRC) — Definição e Estadiamento',
+                        'Doença Renal Crônica (DRC) — Tratamento e Complicações',
+                        'Infecção do Trato Urinário (ITU) e Pielonefrite',
+                        'Nefrolitíase',
+                        'Nefropatia Diabética e Doença Renal do Diabetes',
+                        'Hipertensão Arterial Secundária e Doença Renovascular',
+                        'Doenças Túbulo-Intersticiais e Nefrite Intersticial',
+                        'Gestação e Nefrologia',
+                        'Revisão dos tópicos mais cobrados (Distúrbios Acidobásicos, Glomerulopatias, DRC, LRA, ITU) + Questões',
+                        'Revisão de urgências nefrológicas (Hipercalemia, LRA grave, indicações de diálise) + Simulado'
+                    ]
+                },
+                infectology: {
+                    label: 'Infectologia',
+                    topics: [
+                        'Fisiologia da Imunidade Inata',
+                        'Fisiologia da Imunidade Adquirida',
+                        'Arboviroses: Dengue, Zika e Chikungunya',
+                        'Infecções Sexualmente Transmissíveis (ISTs) — Sífilis, Gonorreia e Clamídia',
+                        'ISTs — Herpes, HPV e Cancro Mole',
+                        'HIV/AIDS — Fisiopatologia e Diagnóstico',
+                        'HIV/AIDS — Tratamento Antirretroviral e Profilaxia',
+                        'Hepatites Virais — A, B e C',
+                        'Parasitoses Intestinais e Doenças Tropicais',
+                        'Tuberculose — Fisiopatologia, Diagnóstico e Tratamento',
+                        'Meningites e Infecções do Sistema Nervoso Central',
+                        'Sepse e Choque Séptico',
+                        'Infecções de Pele e Partes Moles',
+                        'Infecções Hospitalares e Resistência Antimicrobiana',
+                        'Imunizações e Calendário Vacinal',
+                        'Infecções em Imunossuprimidos e HIV/AIDS — Infecções Oportunistas',
+                        'Doenças Exantemáticas Febris e Icterícias Febris',
+                        'Revisão dos tópicos mais cobrados (Arboviroses, ISTs, Hepatites, HIV/AIDS, Parasitoses, Sepse) + Questões',
+                        'Revisão de urgências infecciosas (Sepse, Meningite, Infecções necrotizantes) + Simulado'
+                    ]
+                },
+                gastroenterology: {
+                    label: 'Gastroenterologia',
+                    topics: [
+                        'Fisiologia do Sistema Digestório: Motilidade e Secreções',
+                        'Fisiologia Digestória: Digestão, Absorção e Metabolismo',
+                        'Doença do Refluxo Gastroesofágico (DRGE) e Esôfago de Barrett',
+                        'Doenças do Estômago e Duodeno: Úlcera Péptica e Gastrite',
+                        'Neoplasias do Sistema Digestivo: Câncer Gástrico e Esofágico',
+                        'Neoplasias do Sistema Digestivo: Câncer Colorretal',
+                        'Doença Inflamatória Intestinal (DII): Doença de Crohn',
+                        'DII: Retocolite Ulcerativa',
+                        'Síndrome do Intestino Irritável (SII) e Diarreia Crônica',
+                        'Doença Diverticular e Síndrome de Má Absorção',
+                        'Doenças Hepáticas: Hepatites Virais e Doença Hepática Alcoólica',
+                        'Cirrose Hepática e Hipertensão Portal',
+                        'Doenças das Vias Biliares: Litíase Biliar e Colangite',
+                        'Doenças do Pâncreas: Pancreatite Aguda',
+                        'Doenças do Pâncreas: Pancreatite Crônica e Câncer de Pâncreas',
+                        'Hemorragia Digestiva Alta e Baixa',
+                        'Gastroenterologia na Gestação e Pediatria',
+                        'Revisão dos tópicos mais cobrados (Neoplasias Digestivas, DII, DRGE, Doenças Hepáticas, Biliares) + Questões',
+                        'Revisão de urgências gastroenterológicas (Hemorragia digestiva, Colangite, Pancreatite aguda) + Simulado'
+                    ]
+                },
+                endocrinology: {
+                    label: 'Endocrinologia',
+                    topics: [
+                        'Fisiologia Endócrina: Introdução e Eixo Hipotálamo-Hipófise',
+                        'Fisiologia Endócrina: Pâncreas, Tireoide, Adrenal e Metabolismo',
+                        'Tireoide: Hipotireoidismo',
+                        'Tireoide: Hipertireoidismo e Tireotoxicose',
+                        'Tireoide: Nódulos Tireoidianos e Câncer de Tireoide',
+                        'Diabetes Mellitus: Diagnóstico e Classificação',
+                        'Diabetes Mellitus: Tratamento do DM2',
+                        'Diabetes Mellitus: Complicações Agudas e Crônicas',
+                        'Diabetes Mellitus: Gestacional e Diabetes na Gestação',
+                        'Obesidade e Síndrome Metabólica',
+                        'Metabolismo Ósseo e Mineral: Osteoporose',
+                        'Metabolismo Ósseo e Mineral: Doenças do PTH e Vitamina D',
+                        'Doenças da Adrenal: Insuficiência Adrenal e Doença de Addison',
+                        'Doenças da Adrenal: Síndrome de Cushing e Hiperaldosteronismo',
+                        'Doenças da Hipófise: Prolactinoma, Acromegalia e Diabetes Insípido',
+                        'Neoplasias Endócrinas: MEN 1 e 2, Feocromocitoma e Carcinoides',
+                        'Endocrinologia na Gestação e Pediatria',
+                        'Revisão dos tópicos mais cobrados (Tireoide, Diabetes, Obesidade, Metabolismo Ósseo, Adrenal/Hipófise) + Questões',
+                        'Revisão de urgências endocrinológicas (CAD, EHH, Crise adrenal, Tempestade tireoidiana) + Simulado'
+                    ]
+                },
+                neurology: {
+                    label: 'Neurologia',
+                    topics: [
+                        'Fisiologia do Sistema Nervoso: Organização e Sinapses',
+                        'Fisiologia do Sistema Nervoso: Receptores Sensoriais e Motricidade',
+                        'Acidente Vascular Cerebral (AVC) — Fisiopatologia e Diagnóstico',
+                        'AVC — Tratamento Agudo e Prevenção',
+                        'Epilepsias — Classificação e Diagnóstico',
+                        'Epilepsias — Tratamento e Status Epilepticus',
+                        'Cefaleias — Migrânea e Cefaleia Tensional',
+                        'Cefaleias — Cefaleias Trigêmino-Autonômicas e Cefaleias Secundárias',
+                        'Doenças Desmielinizantes: Esclerose Múltipla',
+                        'Doenças do Movimento: Doença de Parkinson',
+                        'Demências: Doença de Alzheimer e Demência Vascular',
+                        'Doenças Neuromusculares: Neuropatias Periféricas',
+                        'Doenças Neuromusculares: Miastenia Gravis e Miopatias',
+                        'Infecções do Sistema Nervoso Central: Meningites',
+                        'Infecções do Sistema Nervoso Central: Encefalites e Abscessos',
+                        'Tumores do Sistema Nervoso Central e Hipertensão Intracraniana',
+                        'Neurologia na Gestação e Pediatria',
+                        'Revisão dos tópicos mais cobrados (Epilepsias, AVC, Cefaleias, EM, Parkinson) + Questões',
+                        'Revisão de urgências neurológicas (Status epilepticus, AVC agudo, Crise miastênica, HIC) + Simulado'
+                    ]
+                },
+                rheumatology: {
+                    label: 'Reumatologia',
+                    topics: [
+                        'Fisiologia da Inflamação e Imunidade na Reumatologia',
+                        'Artrite Reumatoide — Fisiopatologia e Diagnóstico',
+                        'Artrite Reumatoide — Tratamento e Complicações',
+                        'Espondiloartropatias: Espondilite Anquilosante',
+                        'Lúpus Eritematoso Sistêmico (LES) — Fisiopatologia e Diagnóstico',
+                        'LES — Tratamento e Complicações',
+                        'Gota e Doença por Deposição de Cristais',
+                        'Vasculites Sistêmicas',
+                        'Doenças do Tecido Conjuntivo Misto e Esclerose Sistêmica',
+                        'Artrite Séptica e Artrite Reativa',
+                        'Osteoartrite (Artrose)',
+                        'Polimialgia Reumática e Arterite de Células Gigantes',
+                        'Doença de Behçet e Síndrome de Sjögren',
+                        'Febre Reumática e Cardiopatia Reumática',
+                        'Manifestações Reumatológicas das Doenças Infecciosas',
+                        'Reumatologia na Gestação e Pediatria',
+                        'Farmacologia dos DMARDs e Biológicos',
+                        'Revisão dos tópicos mais cobrados (AR, LES, Espondilite, Gota, Osteoartrite) + Questões',
+                        'Revisão de urgências reumatológicas (Artrite séptica, Crise de gota, vasculites) + Simulado'
+                    ]
+                },
+                orthopedics: {
+                    label: 'Ortopedia',
+                    topics: [
+                        'Fisiologia do Sistema Musculoesquelético e Articular',
+                        'Avaliação do Paciente com Dor Musculoesquelética',
+                        'Traumatologia do Ombro e Cotovelo',
+                        'Traumatologia do Punho e Mão',
+                        'Traumatologia do Quadril e Fêmur',
+                        'Traumatologia do Joelho e Tornozelo',
+                        'Fraturas da Coluna Vertebral e Lesões Medulares',
+                        'Fraturas em Crianças e Idosos',
+                        'Luxações e Entorses',
+                        'Lesões de Ligamentos e Meniscos (LCA, LCP)',
+                        'Osteoporose e Fraturas por Fragilidade',
+                        'Tumores Ósseos e Metástases',
+                        'Infecções Osteoarticulares (Osteomielite, Artrite séptica)',
+                        'Pé Diabético e Neuropatia Periférica',
+                        'Ortopedia na Gestação e Pediatria',
+                        'Reabilitação e Fisioterapia Ortopédica',
+                        'Próteses e Órteses',
+                        'Revisão dos tópicos mais cobrados (Fraturas, LCA, Luxações, Osteoporose) + Questões',
+                        'Revisão de urgências ortopédicas (Fraturas expostas, Luxações, Síndrome compartimental) + Simulado'
+                    ]
+                },
+                hematology: {
+                    label: 'Hematologia',
+                    topics: [
+                        'Fisiologia da Hematopoese e da Medula Óssea',
+                        'Fisiologia do Eritrócito, Hemoglobina e Hemostasia',
+                        'Anemias: Classificação e Abordagem Diagnóstica',
+                        'Anemia Ferropriva',
+                        'Anemia de Doença Crônica e Anemia Megaloblástica',
+                        'Anemias Hemolíticas: Esferocitose Hereditária e Anemias Hemolíticas Autoimunes',
+                        'Anemias Hemolíticas: Hemoglobinopatias (Anemia Falciforme e Talassemias)',
+                        'Distúrbios da Hemostasia: Plaquetopenias e Púrpura Trombocitopênica Imune (PTI)',
+                        'Distúrbios da Hemostasia: Coagulopatias (Hemofilia e Doença de von Willebrand)',
+                        'Leucemias Agudas',
+                        'Leucemias Crônicas',
+                        'Linfomas: Hodgkin e Não-Hodgkin',
+                        'Mieloma Múltiplo',
+                        'Síndromes Mielodisplásicas e Mieloproliferativas',
+                        'Hemoterapia e Transfusão Sanguínea',
+                        'Trombofilias e Coagulação Intravascular Disseminada (CID)',
+                        'Hematologia na Gestação e Pediatria',
+                        'Revisão dos tópicos mais cobrados (Anemias, Leucemias/Linfomas, Distúrbios da Hemostasia, Hemoterapia) + Questões',
+                        'Revisão de urgências hematológicas (Anemia grave, PTI, Reações transfusionais) + Simulado'
+                    ]
+                },
+                pharmacology: {
+                    label: 'Farmacologia',
+                    topics: [
+                        'Farmacocinética: Absorção e Distribuição',
+                        'Farmacocinética: Metabolismo e Excreção',
+                        'Farmacodinâmica: Receptores e Mecanismos de Ação',
+                        'Fármacos Colinérgicos e Anticolinérgicos',
+                        'Fármacos Adrenérgicos e Simpatolíticos',
+                        'Fármacos Cardiovascular I: Anti-Hipertensivos',
+                        'Fármacos Cardiovascular II: Antiarrítmicos e Antianginosos',
+                        'Fármacos Cardiovascular III: Anticoagulantes, Antiagregantes e Trombolíticos',
+                        'Farmacologia do Sistema Nervoso Central I: Antidepressivos e Ansiolíticos',
+                        'Farmacologia do SNC II: Antipsicóticos, Estabilizadores do Humor e Anticonvulsivantes',
+                        'Farmacologia da Dor: Analgésicos, Anti-Inflamatórios e Opióides',
+                        'Antibióticos I: Betalactâmicos, Macrolídeos, Aminoglicosídeos e Tetraciclinas',
+                        'Antibióticos II: Fluoroquinolonas, Sulfonamidas, Glicopeptídeos e Outros',
+                        'Antifúngicos, Antivirais e Antiparasitários',
+                        'Fármacos do Sistema Endócrino: Insulina, Antidiabéticos Orais e Hormônios Tireoidianos',
+                        'Fármacos do Sistema Endócrino: Corticoides, Hormônios Sexuais e Anticoncepcionais',
+                        'Fármacos do Sistema Respiratório, Gastrointestinal e Imunossupressores',
+                        'Revisão dos tópicos mais cobrados (Betalactâmicos, IECA/BRA, β-bloqueadores, AINE, Corticoides) + Questões',
+                        'Revisão de interações medicamentosas e efeitos adversos graves + Simulado'
+                    ]
+                },
+                pediatrics: {
+                    label: 'Pediatria',
+                    topics: [
+                        'Crescimento e Desenvolvimento Infantil',
+                        'Puericultura e Acompanhamento do RN',
+                        'Aleitamento Materno e Alimentação Complementar',
+                        'Vacinação em Pediatria',
+                        'Desnutrição e Obesidade Infantil',
+                        'Infecções Respiratórias Agudas (IRA) na Infância',
+                        'Infecções do Trato Urinário em Crianças',
+                        'Doenças Exantemáticas na Infância',
+                        'Diarreia Aguda e Desidratação',
+                        'Asma e Alergia em Pediatria',
+                        'Doenças Neurológicas na Infância (Convulsões, Meningite)',
+                        'Cardiopatias Congênitas e Reumatologia Pediátrica',
+                        'Nefrologia Pediátrica (ITU, Nefropatias)',
+                        'Hematologia Pediátrica (Anemias, Leucemias)',
+                        'Endocrinologia Pediátrica (Diabetes, Tireoide, Crescimento)',
+                        'Ortopedia Pediátrica (Displasia do Desenvolvimento, Pé Torto)',
+                        'Urgências e Emergências Pediátricas',
+                        'Revisão dos tópicos mais cobrados (IRA, Diarreia, Vacinas, Crescimento) + Questões',
+                        'Revisão de urgências pediátricas (Crise convulsiva, Sepse, Desidratação grave) + Simulado'
+                    ]
+                },
+                gynecology: {
+                    label: 'Ginecologia',
+                    topics: [
+                        'Anatomia e Fisiologia do Aparelho Reprodutor Feminino',
+                        'Ciclo Menstrual e Eixo Hipotálamo-Hipófise-Ovariano',
+                        'Contracepção e Planejamento Familiar',
+                        'Infecções Ginecológicas (Vulvovaginites, DIP)',
+                        'Síndrome dos Ovários Policísticos (SOP)',
+                        'Endometriose e Adenomiose',
+                        'Sangramento Uterino Anormal',
+                        'Miomas Uterinos e Pólipos Endometriais',
+                        'Neoplasias Ginecológicas: Câncer de Colo do Útero',
+                        'Neoplasias Ginecológicas: Câncer de Endométrio e Ovário',
+                        'Menopausa e Terapia de Reposição Hormonal',
+                        'Ginecologia Endócrino-Metabólica (SOP, Obesidade)',
+                        'Uroginecologia (Incontinência, Prolapso)',
+                        'Mastologia: Nódulos e Câncer de Mama',
+                        'Ginecologia na Adolescência e na Terceira Idade',
+                        'Cirurgia Ginecológica e Videolaparoscopia',
+                        'Emergências Ginecológicas (Gravidez Ectópica, Torção Ovariana)',
+                        'Revisão dos tópicos mais cobrados (SOP, Endometriose, Câncer de colo/mama, Menopausa) + Questões',
+                        'Revisão de urgências ginecológicas (Hemorragia, Torção, DIP grave) + Simulado'
+                    ]
+                },
+                surgery: {
+                    label: 'Cirurgia',
+                    topics: [
+                        'Princípios de Cirurgia: Pré-operatório e Pós-operatório',
+                        'Cicatrização de Feridas e Complicações',
+                        'Cirurgia do Aparelho Digestivo: Esôfago e Estômago',
+                        'Cirurgia do Aparelho Digestivo: Intestino Delgado e Grosso',
+                        'Cirurgia Hepática e Biliar (Colecistectomia, Coledocolitíase)',
+                        'Cirurgia do Pâncreas e Baço',
+                        'Cirurgia da Parede Abdominal (Hérnias)',
+                        'Cirurgia Torácica (Pulmão, Mediastino)',
+                        'Cirurgia Vascular (Aneurisma, Isquemia)',
+                        'Cirurgia Oncológica (Tumores do TGI, Mama, etc.)',
+                        'Trauma e Cirurgia de Urgência',
+                        'Cirurgia Plástica e Queimaduras',
+                        'Cirurgia Pediátrica (Hérnias, Criptorquidia, etc.)',
+                        'Transplante de Órgãos e Cirurgia de Doador',
+                        'Técnicas Minimamente Invasivas (Laparoscopia, Robótica)',
+                        'Cirurgia da Tireoide e Paratireoide',
+                        'Emergências Cirúrgicas (Apendicite, Colecistite, Peritonite, Oclusão)',
+                        'Revisão dos tópicos mais cobrados (Hérnias, Colecistectomia, Apendicite, Trauma) + Questões',
+                        'Revisão de urgências cirúrgicas (Abdome agudo, Sangramento, Peritonite) + Simulado'
+                    ]
+                },
+                psychiatry: {
+                    label: 'Psiquiatria',
+                    topics: [
+                        'Fundamentos da Psicopatologia e Diagnóstico Psiquiátrico',
+                        'Transtornos de Ansiedade (TAG, Pânico, Fobia Social)',
+                        'Transtorno Depressivo Maior e Distimia',
+                        'Transtorno Bipolar do Humor',
+                        'Transtornos Psicóticos (Esquizofrenia, Transtorno Esquizofreniforme)',
+                        'Transtornos de Personalidade',
+                        'Transtorno Obsessivo-Compulsivo (TOC) e Transtornos Relacionados',
+                        'Transtornos Alimentares (Anorexia, Bulimia)',
+                        'Transtornos por Uso de Substâncias (Álcool, Drogas)',
+                        'Transtorno de Estresse Pós-Traumático e Transtornos de Ajuste',
+                        'Transtornos do Sono',
+                        'Psiquiatria na Infância e Adolescência (TDAH, Autismo)',
+                        'Psicogeriatria (Demências, Delirium)',
+                        'Psicofarmacologia: Antidepressivos, Ansiolíticos, Antipsicóticos',
+                        'Eletroconvulsoterapia e Outras Terapias',
+                        'Emergências Psiquiátricas (Agitação, Suicídio, Crises)',
+                        'Psiquiatria Forense e Ética',
+                        'Revisão dos tópicos mais cobrados (Depressão, Ansiedade, Esquizofrenia, TPB, TDAH) + Questões',
+                        'Revisão de urgências psiquiátricas (Agitação, Risco de suicídio, Síndrome de abstinência) + Simulado'
+                    ]
+                }
+            };
+
+            // --------------------------------------------------------------
+            // 2. CONFIGURAÇÃO DO CRONOGRAMA SEMANAL (3 disciplinas por dia)
+            // --------------------------------------------------------------
+            const WEEK_DAYS = [
+                { key: 'monday', label: 'Segunda-feira' },
+                { key: 'tuesday', label: 'Terça-feira' },
+                { key: 'wednesday', label: 'Quarta-feira' },
+                { key: 'thursday', label: 'Quinta-feira' },
+                { key: 'friday', label: 'Sexta-feira' },
+                { key: 'saturday', label: 'Sábado' }
+            ];
+
+            const DAY_DISCIPLINES = {
+                monday: ['cardiology', 'pneumology', 'pediatrics'],
+                tuesday: ['nephrology', 'infectology', 'gynecology'],
+                wednesday: ['gastroenterology', 'endocrinology', 'surgery'],
+                thursday: ['neurology', 'rheumatology', 'orthopedics'],
+                friday: ['hematology', 'pharmacology', 'psychiatry'],
+                saturday: ['simulado']
+            };
+
+            const TOTAL_WEEKS = 20;
+
+            // --------------------------------------------------------------
+            // 3. ESTADO
+            // --------------------------------------------------------------
+            let currentWeek = 1;
+            let calMonth = new Date().getMonth();
+            let calYear = new Date().getFullYear();
+            const completionDates = new Map();
+
+            let currentPage = 'dashboard';
+            let disciplinaSelecionada = null;
+            let aulaAtual = null; // { disciplinaId, aulaId } para voltar
+
+            // --------------------------------------------------------------
+            // 4. REFERÊNCIAS DOM
+            // --------------------------------------------------------------
+            const pages = document.querySelectorAll('.page');
+            const navLinks = document.querySelectorAll('.nav-links a[data-page]');
+            const searchInput = document.getElementById('globalSearch');
+
+            const statsGrid = document.getElementById('statsGrid');
+            const destaquesGrid = document.getElementById('destaquesGrid');
+            const scheduleCompact = document.getElementById('scheduleCompact');
+            const scheduleFull = document.getElementById('scheduleFull');
+            const calendarGrid = document.getElementById('calendarGrid');
+            const calMonthYear = document.getElementById('calMonthYear');
+            const calPrev = document.getElementById('calPrev');
+            const calNext = document.getElementById('calNext');
+
+            const calendarGridCrono = document.getElementById('calendarGridCrono');
+            const calMonthYearCrono = document.getElementById('calMonthYearCrono');
+            const calPrevCrono = document.getElementById('calPrevCrono');
+            const calNextCrono = document.getElementById('calNextCrono');
+
+            const disciplinasGrid = document.getElementById('disciplinasGrid');
+            const aulasDaDisciplina = document.getElementById('aulasDaDisciplina');
+            const disciplinaDetalheTitulo = document.getElementById('disciplinaDetalheTitulo');
+            const voltarDisciplinas = document.getElementById('voltarDisciplinas');
+
+            const aulaContainer = document.getElementById('aulaContainer');
+
+            const questoesTabs = document.querySelectorAll('.questoes-tabs button');
+            const simuladorContainer = document.getElementById('simuladorDisciplinasContainer');
+            const selecionarTodasDisciplinas = document.getElementById('selecionarTodasDisciplinas');
+            const desmarcarTodasDisciplinas = document.getElementById('desmarcarTodasDisciplinas');
+            const gerarSimuladoBtn = document.getElementById('gerarSimuladoBtn');
+            const simuladoResultado = document.getElementById('simuladoResultado');
+            const buscaQuestoes = document.getElementById('buscaQuestoes');
+            const filtroDisciplinaQuestoes = document.getElementById('filtroDisciplinaQuestoes');
+            const bancoQuestoesList = document.getElementById('bancoQuestoesList');
+            const voltarDaQuestoes = document.getElementById('voltarDaQuestoes');
+
+            // --------------------------------------------------------------
+            // 5. FUNÇÕES AUXILIARES
+            // --------------------------------------------------------------
+            function getTopicForWeek(disciplineKey, week) {
+                const data = CRONO_DATA[disciplineKey];
+                if (!data) return 'Tópico não disponível';
+                const idx = week - 1;
+                if (idx < data.topics.length) return data.topics[idx];
+                return data.topics[data.topics.length - 1];
+            }
+
+            function todayStr() {
+                const d = new Date();
+                return d.getFullYear() + '-' +
+                    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+                    String(d.getDate()).padStart(2, '0');
+            }
+
+            function formatDate(dateStr) {
+                const d = new Date(dateStr);
+                return d.toLocaleDateString('pt-BR');
+            }
+
+            function totalAulas() {
+                let count = 0;
+                for (const key in CRONO_DATA) {
+                    count += CRONO_DATA[key].topics.length;
+                }
+                return count;
+            }
+
+            function getDisciplinasList() {
+                const list = [];
+                for (const key in CRONO_DATA) {
+                    list.push({
+                        id: key,
+                        nome: CRONO_DATA[key].label,
+                        descricao: `Estudo de ${CRONO_DATA[key].label}`,
+                        aulas: CRONO_DATA[key].topics.map((t, idx) => ({
+                            id: key.toUpperCase() + String(idx + 1).padStart(3, '0'),
+                            titulo: t,
+                            arquivo: `aulas/${key}_${idx + 1}.html`
+                        }))
+                    });
+                }
+                return list;
+            }
+
+            const DISCIPLINAS = getDisciplinasList();
+
+            // --------------------------------------------------------------
+            // 6. QUESTÕES MOCK (associadas a aulas)
+            // --------------------------------------------------------------
+            function gerarQuestoesMock() {
+                const questoes = [];
+                const alternativas = ['A', 'B', 'C', 'D', 'E'];
+                for (const disc of DISCIPLINAS) {
+                    for (let i = 0; i < disc.aulas.length; i++) {
+                        const aula = disc.aulas[i];
+                        // 1 a 2 questões por aula
+                        const num = (i % 2 === 0) ? 2 : 1;
+                        for (let q = 0; q < num; q++) {
+                            const correta = alternativas[Math.floor(Math.random() * alternativas.length)];
+                            questoes.push({
+                                id: `Q-${disc.id}-${i+1}-${q+1}`,
+                                disciplina: disc.id,
+                                disciplinaNome: disc.nome,
+                                aulaId: aula.id,
+                                aulaTitulo: aula.titulo,
+                                enunciado: `Questão sobre "${aula.titulo}" – Qual das alternativas abaixo está correta?`,
+                                alternativas: [
+                                    'Alternativa A correta',
+                                    'Alternativa B incorreta',
+                                    'Alternativa C incorreta',
+                                    'Alternativa D incorreta',
+                                    'Alternativa E incorreta'
+                                ],
+                                correta: correta,
+                                explicacao: `A resposta correta é a alternativa ${correta}.`
+                            });
+                        }
+                    }
+                }
+                return questoes;
+            }
+
+            let questoesMock = gerarQuestoesMock();
+
+            // --------------------------------------------------------------
+            // 7. RENDERIZAÇÃO DO DASHBOARD
+            // --------------------------------------------------------------
+            function renderDashboard() {
+                const total = totalAulas();
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-label">Aulas</div>
+                        <div class="stat-value">${total}</div>
+                        <div class="stat-change"><span class="up">+2</span> esta semana</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Questões</div>
+                        <div class="stat-value">${questoesMock.length}</div>
+                        <div class="stat-change">0% respondidas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Acertos</div>
+                        <div class="stat-value">0/0</div>
+                        <div class="stat-change">0% de acerto</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Dias estudados</div>
+                        <div class="stat-value">12</div>
+                        <div class="stat-change">Sequência de 4 dias</div>
+                    </div>
+                `;
+
+                const destaques = DISCIPLINAS.slice(0, 6);
+                destaquesGrid.innerHTML = destaques.map(d => `
+                    <div class="discipline-mini" data-disciplina="${d.id}">
+                        <div class="name">${d.nome}</div>
+                        <div class="count">${d.aulas.length} aulas</div>
+                    </div>
+                `).join('');
+
+                destaquesGrid.querySelectorAll('[data-disciplina]').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const id = this.dataset.disciplina;
+                        abrirDetalheDisciplina(id);
+                    });
+                });
+
+                renderScheduleCompact(currentWeek);
+                renderCalendar(calendarGrid, calMonthYear);
+            }
+
+            // --------------------------------------------------------------
+            // 8. CRONOGRAMA COMPACTO
+            // --------------------------------------------------------------
+            function renderScheduleCompact(week) {
+                let html = '';
+                html += `<div class="week-nav">
+                    <span class="week-indicator">Semana ${week}</span>
+                    <div class="nav-buttons">
+                        <button id="prevWeekCompact" ${week <= 1 ? 'disabled' : ''}>&#9664; Anterior</button>
+                        <button id="nextWeekCompact" ${week >= TOTAL_WEEKS ? 'disabled' : ''}>Próxima &#9654;</button>
+                    </div>
+                </div>`;
+
+                for (let d = 0; d < WEEK_DAYS.length; d++) {
+                    const day = WEEK_DAYS[d];
+                    const dayKey = day.key;
+                    const dayLabel = day.label;
+
+                    let items = [];
+
+                    if (dayKey === 'saturday') {
+                        const isRevision = week >= 19;
+                        let topic1 = 'Simulado';
+                        let topic2 = 'Revisão da Semana';
+                        if (isRevision) {
+                            if (week === 19) {
+                                topic1 = 'Simulado Geral (40 questões)';
+                                topic2 = 'Revisão da Semana — Revisão Geral';
+                            } else if (week === 20) {
+                                topic1 = 'Simulado Final (100 questões)';
+                                topic2 = 'Revisão Geral';
+                            }
+                        }
+                        items.push({ discipline: 'Simulado', topic: topic1, key: `sat-sim-${week}` });
+                        items.push({ discipline: 'Revisão', topic: topic2, key: `sat-rev-${week}` });
+                    } else {
+                        const discKeys = DAY_DISCIPLINES[dayKey] || [];
+                        for (let di = 0; di < discKeys.length; di++) {
+                            const dk = discKeys[di];
+                            const topic = getTopicForWeek(dk, week);
+                            items.push({
+                                discipline: CRONO_DATA[dk].label,
+                                topic: topic,
+                                key: `${dk}-${week}-${di}`
+                            });
+                        }
+                    }
+
+                    let totalCheckboxes = 0;
+                    let checkedCount = 0;
+                    items.forEach(item => {
+                        const count = dayKey === 'saturday' ? 1 : 4;
+                        totalCheckboxes += count;
+                        for (let c = 0; c < count; c++) {
+                            const cbId = `${item.key}-${dayKey === 'saturday' ? 'feito' : ['conteudo','questoes','revisao1','revisao2'][c]}`;
+                            if (completionDates.has(cbId)) checkedCount++;
+                        }
+                    });
+
+                    const pct = totalCheckboxes > 0 ? Math.round((checkedCount / totalCheckboxes) * 100) : 0;
+
+                    html += `<div class="day-row" data-day="${dayKey}" data-week="${week}">`;
+                    html += `<div class="day-label">
+                        <span>${dayLabel}</span>
+                        <span class="progress-count">${checkedCount}/${totalCheckboxes}
+                            <span class="progress-track"><span class="progress-fill" style="width:${pct}%"></span></span>
+                        </span>
+                    </div>`;
+
+                    for (let it = 0; it < items.length; it++) {
+                        const item = items[it];
+                        const itemId = `${week}-${dayKey}-${it}`;
+                        const isSaturday = (dayKey === 'saturday');
+
+                        html += `<div class="day-item" data-item-id="${itemId}" data-disciplina="${item.discipline}" data-topic="${item.topic}">`;
+                        html += `<div class="discipline">${item.discipline}</div>`;
+                        html += `<div class="topic">${item.topic}</div>`;
+
+                        html += `<div class="check-group">`;
+                        if (isSaturday) {
+                            const cbId = `${item.key}-feito`;
+                            const done = completionDates.has(cbId);
+                            const dateTag = done ? ` <span class="date-tag">${formatDate(completionDates.get(cbId))}</span>` : '';
+                            html += `<label>
+                                <input type="checkbox" data-parent="${itemId}" data-category="feito" id="${cbId}" ${done ? 'checked' : ''} />
+                                Feito ${dateTag}
+                            </label>`;
+                        } else {
+                            const categories = ['conteudo', 'questoes', 'revisao1', 'revisao2'];
+                            const labels = ['Conteúdo', 'Questões', 'Revisão 1', 'Revisão 2'];
+                            for (let c = 0; c < categories.length; c++) {
+                                const cat = categories[c];
+                                const cbId = `${item.key}-${cat}`;
+                                const done = completionDates.has(cbId);
+                                const dateTag = done ? ` <span class="date-tag">${formatDate(completionDates.get(cbId))}</span>` : '';
+                                html += `<label>
+                                    <input type="checkbox" data-parent="${itemId}" data-category="${cat}" id="${cbId}" ${done ? 'checked' : ''} />
+                                    ${labels[c]} ${dateTag}
+                                </label>`;
+                            }
+                        }
+                        html += `</div>`;
+                        html += `</div>`;
+                    }
+
+                    html += `</div>`;
+                }
+
+                scheduleCompact.innerHTML = html;
+
+                document.getElementById('prevWeekCompact')?.addEventListener('click', () => {
+                    if (currentWeek > 1) { currentWeek--; renderDashboard(); renderScheduleFull(currentWeek); }
+                });
+                document.getElementById('nextWeekCompact')?.addEventListener('click', () => {
+                    if (currentWeek < TOTAL_WEEKS) { currentWeek++; renderDashboard(); renderScheduleFull(currentWeek); }
+                });
+
+                scheduleCompact.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.addEventListener('change', function() {
+                        const cbId = this.id;
+                        if (this.checked) {
+                            completionDates.set(cbId, todayStr());
+                        } else {
+                            completionDates.delete(cbId);
+                        }
+                        renderDashboard();
+                        renderScheduleFull(currentWeek);
+                        renderCalendar(calendarGrid, calMonthYear);
+                        renderCalendar(calendarGridCrono, calMonthYearCrono);
+                    });
+                });
+
+                scheduleCompact.querySelectorAll('.day-item[data-disciplina]').forEach(el => {
+                    el.addEventListener('click', function(e) {
+                        if (e.target.tagName === 'INPUT') return;
+                        const disciplinaNome = this.dataset.disciplina;
+                        const disc = DISCIPLINAS.find(d => d.nome === disciplinaNome);
+                        if (disc) {
+                            abrirDetalheDisciplina(disc.id);
+                        } else {
+                            navegarPara('disciplinas');
+                        }
+                    });
+                });
+            }
+
+            // --------------------------------------------------------------
+            // 9. CRONOGRAMA COMPLETO
+            // --------------------------------------------------------------
+            function renderScheduleFull(week) {
+                let html = '';
+
+                html += `<div class="week-nav">
+                    <span class="week-indicator">Semana ${week}</span>
+                    <div class="nav-buttons">
+                        <button id="prevWeekFull" ${week <= 1 ? 'disabled' : ''}>&#9664; Anterior</button>
+                        <button id="nextWeekFull" ${week >= TOTAL_WEEKS ? 'disabled' : ''}>Próxima &#9654;</button>
+                    </div>
+                </div>`;
+
+                for (let d = 0; d < WEEK_DAYS.length; d++) {
+                    const day = WEEK_DAYS[d];
+                    const dayKey = day.key;
+                    const dayLabel = day.label;
+
+                    let items = [];
+
+                    if (dayKey === 'saturday') {
+                        const isRevision = week >= 19;
+                        let topic1 = 'Simulado';
+                        let topic2 = 'Revisão da Semana';
+                        if (isRevision) {
+                            if (week === 19) {
+                                topic1 = 'Simulado Geral (40 questões)';
+                                topic2 = 'Revisão da Semana — Revisão Geral';
+                            } else if (week === 20) {
+                                topic1 = 'Simulado Final (100 questões)';
+                                topic2 = 'Revisão Geral';
+                            }
+                        }
+                        items.push({ discipline: 'Simulado', topic: topic1, key: `sat-sim-${week}` });
+                        items.push({ discipline: 'Revisão', topic: topic2, key: `sat-rev-${week}` });
+                    } else {
+                        const discKeys = DAY_DISCIPLINES[dayKey] || [];
+                        for (let di = 0; di < discKeys.length; di++) {
+                            const dk = discKeys[di];
+                            const topic = getTopicForWeek(dk, week);
+                            items.push({
+                                discipline: CRONO_DATA[dk].label,
+                                topic: topic,
+                                key: `${dk}-${week}-${di}`
+                            });
+                        }
+                    }
+
+                    let totalCheckboxes = 0;
+                    let checkedCount = 0;
+                    items.forEach(item => {
+                        const count = dayKey === 'saturday' ? 1 : 4;
+                        totalCheckboxes += count;
+                        for (let c = 0; c < count; c++) {
+                            const cbId = `${item.key}-${dayKey === 'saturday' ? 'feito' : ['conteudo','questoes','revisao1','revisao2'][c]}`;
+                            if (completionDates.has(cbId)) checkedCount++;
+                        }
+                    });
+
+                    const pct = totalCheckboxes > 0 ? Math.round((checkedCount / totalCheckboxes) * 100) : 0;
+
+                    html += `<div class="day-row" data-day="${dayKey}" data-week="${week}">`;
+                    html += `<div class="day-label">
+                        <span>${dayLabel}</span>
+                        <span class="day-progress">
+                            <span class="progress-count">${checkedCount}</span> / ${totalCheckboxes} concluídos
+                            <span class="progress-track"><span class="progress-fill" style="width:${pct}%"></span></span>
+                        </span>
+                    </div>`;
+
+                    html += `<div class="day-items">`;
+                    for (let it = 0; it < items.length; it++) {
+                        const item = items[it];
+                        const itemId = `${week}-${dayKey}-${it}`;
+                        const isSaturday = (dayKey === 'saturday');
+
+                        html += `<div class="day-item" data-item-id="${itemId}">`;
+                        html += `<div class="discipline">${item.discipline}</div>`;
+                        html += `<div class="topic">${item.topic}</div>`;
+
+                        html += `<div class="check-group">`;
+                        if (isSaturday) {
+                            const cbId = `${item.key}-feito`;
+                            const done = completionDates.has(cbId);
+                            const dateTag = done ? ` <span class="date-tag">${formatDate(completionDates.get(cbId))}</span>` : '';
+                            html += `<label>
+                                <input type="checkbox" data-parent="${itemId}" data-category="feito" id="${cbId}" ${done ? 'checked' : ''} />
+                                Feito ${dateTag}
+                            </label>`;
+                        } else {
+                            const categories = ['conteudo', 'questoes', 'revisao1', 'revisao2'];
+                            const labels = ['Conteúdo', 'Questões', 'Revisão 1', 'Revisão 2'];
+                            for (let c = 0; c < categories.length; c++) {
+                                const cat = categories[c];
+                                const cbId = `${item.key}-${cat}`;
+                                const done = completionDates.has(cbId);
+                                const dateTag = done ? ` <span class="date-tag">${formatDate(completionDates.get(cbId))}</span>` : '';
+                                html += `<label>
+                                    <input type="checkbox" data-parent="${itemId}" data-category="${cat}" id="${cbId}" ${done ? 'checked' : ''} />
+                                    ${labels[c]} ${dateTag}
+                                </label>`;
+                            }
+                        }
+                        html += `</div>`;
+                        html += `</div>`;
+                    }
+                    html += `</div>`;
+                    html += `</div>`;
+                }
+
+                scheduleFull.innerHTML = html;
+
+                document.getElementById('prevWeekFull')?.addEventListener('click', () => {
+                    if (currentWeek > 1) { currentWeek--; renderDashboard(); renderScheduleFull(currentWeek); }
+                });
+                document.getElementById('nextWeekFull')?.addEventListener('click', () => {
+                    if (currentWeek < TOTAL_WEEKS) { currentWeek++; renderDashboard(); renderScheduleFull(currentWeek); }
+                });
+
+                scheduleFull.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.addEventListener('change', function() {
+                        const cbId = this.id;
+                        if (this.checked) {
+                            completionDates.set(cbId, todayStr());
+                        } else {
+                            completionDates.delete(cbId);
+                        }
+                        renderDashboard();
+                        renderScheduleFull(currentWeek);
+                        renderCalendar(calendarGrid, calMonthYear);
+                        renderCalendar(calendarGridCrono, calMonthYearCrono);
+                    });
+                });
+
+                scheduleFull.querySelectorAll('.day-item').forEach(item => {
+                    const cbs = item.querySelectorAll('input[type="checkbox"]');
+                    const allChecked = Array.from(cbs).every(cb => cb.checked);
+                    if (allChecked) item.classList.add('done');
+                    else item.classList.remove('done');
+                });
+            }
+
+            // --------------------------------------------------------------
+            // 10. CALENDÁRIO
+            // --------------------------------------------------------------
+            function renderCalendar(gridEl, monthYearEl, month = calMonth, year = calYear) {
+                const date = new Date(year, month, 1);
+                const firstDay = date.getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+                monthYearEl.textContent = date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+                let html = '';
+                const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+                for (let wd of weekdays) {
+                    html += `<div class="weekday">${wd}</div>`;
+                }
+
+                const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+                let dayCounter = 1;
+                let prevMonthDay = daysInPrevMonth - firstDay + 1;
+
+                for (let i = 0; i < totalCells; i++) {
+                    let dayNumber, isOtherMonth = false;
+                    if (i < firstDay) {
+                        dayNumber = prevMonthDay++;
+                        isOtherMonth = true;
+                    } else if (i >= firstDay + daysInMonth) {
+                        dayNumber = (i - firstDay - daysInMonth) + 1;
+                        isOtherMonth = true;
+                    } else {
+                        dayNumber = dayCounter++;
+                    }
+
+                    const dateObj = new Date(year, month, dayNumber);
+                    const dateStr = dateObj.getFullYear() + '-' +
+                        String(dateObj.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(dateObj.getDate()).padStart(2, '0');
+
+                    const markers = [];
+                    const categories = ['conteudo', 'questoes', 'revisao1', 'revisao2', 'feito'];
+                    const dotClasses = ['dot-conteudo', 'dot-questoes', 'dot-revisao1', 'dot-revisao2', 'dot-feito'];
+                    for (let c = 0; c < categories.length; c++) {
+                        for (let [key, value] of completionDates) {
+                            if (value === dateStr && key.endsWith(`-${categories[c]}`)) {
+                                markers.push(dotClasses[c]);
+                                break;
+                            }
+                        }
+                    }
+
+                    const cls = isOtherMonth ? 'day-cell other-month' : 'day-cell';
+                    html += `<div class="${cls}">`;
+                    html += `<span class="day-number">${dayNumber}</span>`;
+                    if (markers.length > 0) {
+                        html += `<div class="markers">`;
+                        for (let dot of markers) {
+                            html += `<span class="dot ${dot}"></span>`;
+                        }
+                        html += `</div>`;
+                    }
+                    html += `</div>`;
+                }
+
+                gridEl.innerHTML = html;
+            }
+
+            // --------------------------------------------------------------
+            // 11. PÁGINA DE DISCIPLINAS (lista)
+            // --------------------------------------------------------------
+            function renderDisciplinas() {
+                disciplinasGrid.innerHTML = DISCIPLINAS.map(d => `
+                    <div class="disc-card" data-disciplina="${d.id}">
+                        <h3>${d.nome}</h3>
+                        <p>${d.descricao}</p>
+                        <span class="badge">${d.aulas.length} aulas</span>
+                    </div>
+                `).join('');
+
+                disciplinasGrid.querySelectorAll('[data-disciplina]').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const id = this.dataset.disciplina;
+                        abrirDetalheDisciplina(id);
+                    });
+                });
+            }
+
+            // --------------------------------------------------------------
+            // 12. DETALHE DA DISCIPLINA
+            // --------------------------------------------------------------
+            function abrirDetalheDisciplina(id) {
+                const disc = DISCIPLINAS.find(d => d.id === id);
+                if (!disc) return;
+                disciplinaSelecionada = id;
+                disciplinaDetalheTitulo.textContent = disc.nome;
+
+                aulasDaDisciplina.innerHTML = disc.aulas.map(a => `
+                    <div class="aula-item" data-aula="${a.id}">
+                        <div class="aula-titulo">${a.titulo}</div>
+                        <div class="aula-id">${a.id}</div>
+                        <div class="aula-actions">
+                            <button class="btn-abrir-aula" data-aula="${a.id}">Abrir aula</button>
+                            <button class="btn-questoes" data-disciplina="${disc.id}" data-aula="${a.id}" data-aulatitulo="${a.titulo}">Ver questões</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                aulasDaDisciplina.querySelectorAll('.btn-abrir-aula').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const aulaId = this.dataset.aula;
+                        abrirAula(aulaId);
+                    });
+                });
+
+                aulasDaDisciplina.querySelectorAll('.btn-questoes').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const discId = this.dataset.disciplina;
+                        const aulaId = this.dataset.aula;
+                        const aulaTitulo = this.dataset.aulatitulo;
+                        aulaAtual = { disciplinaId: discId, aulaId: aulaId };
+                        navegarPara('questoes');
+                        // Ativar aba Banco
+                        const tabBanco = document.querySelector('[data-tab="banco"]');
+                        if (tabBanco) tabBanco.click();
+                        // Aplicar filtros
+                        const filtroSelect = document.getElementById('filtroDisciplinaQuestoes');
+                        if (filtroSelect) filtroSelect.value = discId;
+                        const buscaInput = document.getElementById('buscaQuestoes');
+                        if (buscaInput) buscaInput.value = aulaTitulo;
+                        renderBancoQuestoes(discId, aulaTitulo);
+                    });
+                });
+
+                navegarPara('disciplina-detalhe');
+            }
+
+            // --------------------------------------------------------------
+            // 13. ABRIR AULA
+            // --------------------------------------------------------------
+            function abrirAula(aulaId) {
+                let aulaEncontrada = null;
+                let disciplinaEncontrada = null;
+                for (const d of DISCIPLINAS) {
+                    const a = d.aulas.find(a => a.id === aulaId);
+                    if (a) {
+                        aulaEncontrada = a;
+                        disciplinaEncontrada = d;
+                        break;
+                    }
+                }
+                if (!aulaEncontrada) {
+                    aulaContainer.innerHTML = '<p>Aula não encontrada.</p>';
+                    navegarPara('aula');
+                    return;
+                }
+
+                const arquivo = aulaEncontrada.arquivo;
+                fetch(arquivo)
+                    .then(res => {
+                        if (!res.ok) throw new Error('Arquivo não encontrado');
+                        return res.text();
+                    })
+                    .then(html => {
+                        aulaContainer.innerHTML = html;
+                        const bread = document.createElement('div');
+                        bread.className = 'breadcrumb';
+                        bread.innerHTML = `
+                            <span data-page="disciplinas">Disciplinas</span>
+                            &nbsp;/&nbsp;
+                            <span data-disciplina="${disciplinaEncontrada.id}">${disciplinaEncontrada.nome}</span>
+                            &nbsp;/&nbsp;
+                            <span style="color:var(--text-dark);font-weight:500;">${aulaEncontrada.titulo}</span>
+                        `;
+                        aulaContainer.prepend(bread);
+                        bread.querySelectorAll('[data-page]').forEach(el => {
+                            el.addEventListener('click', function() {
+                                navegarPara(this.dataset.page);
+                            });
+                        });
+                        bread.querySelectorAll('[data-disciplina]').forEach(el => {
+                            el.addEventListener('click', function() {
+                                abrirDetalheDisciplina(this.dataset.disciplina);
+                            });
+                        });
+                        // Botão "Ver questões"
+                        const actionsDiv = document.createElement('div');
+                        actionsDiv.className = 'aula-actions';
+                        const btnQuestoes = document.createElement('button');
+                        btnQuestoes.className = 'btn-questoes-aula';
+                        btnQuestoes.textContent = 'Ver questões desta aula';
+                        btnQuestoes.addEventListener('click', function() {
+                            aulaAtual = { disciplinaId: disciplinaEncontrada.id, aulaId: aulaEncontrada.id };
+                            navegarPara('questoes');
+                            const tabBanco = document.querySelector('[data-tab="banco"]');
+                            if (tabBanco) tabBanco.click();
+                            const filtroSelect = document.getElementById('filtroDisciplinaQuestoes');
+                            if (filtroSelect) filtroSelect.value = disciplinaEncontrada.id;
+                            const buscaInput = document.getElementById('buscaQuestoes');
+                            if (buscaInput) buscaInput.value = aulaEncontrada.titulo;
+                            renderBancoQuestoes(disciplinaEncontrada.id, aulaEncontrada.titulo);
+                        });
+                        actionsDiv.appendChild(btnQuestoes);
+                        aulaContainer.appendChild(actionsDiv);
+                        navegarPara('aula');
+                    })
+                    .catch(() => {
+                        // Fallback
+                        aulaContainer.innerHTML = `
+                            <div class="breadcrumb">
+                                <span data-page="disciplinas">Disciplinas</span>
+                                &nbsp;/&nbsp;
+                                <span data-disciplina="${disciplinaEncontrada.id}">${disciplinaEncontrada.nome}</span>
+                                &nbsp;/&nbsp;
+                                <span style="color:var(--text-dark);font-weight:500;">${aulaEncontrada.titulo}</span>
+                            </div>
+                            <div class="aula-id">${aulaEncontrada.id}</div>
+                            <h2>${aulaEncontrada.titulo}</h2>
+                            <div class="aula-disciplina">${disciplinaEncontrada.nome}</div>
+                            <div class="aula-body">
+                                <p><strong>Conteúdo da aula:</strong></p>
+                                <p>Esta é uma aula sobre <strong>${aulaEncontrada.titulo}</strong>.</p>
+                                <p>Para visualizar o conteúdo completo, crie o arquivo <code>${arquivo}</code> com o HTML da aula.</p>
+                                <div class="highlight">
+                                    <strong>Dica:</strong> Você pode criar o arquivo manualmente ou usar o gerador automático.
+                                </div>
+                            </div>
+                        `;
+                        aulaContainer.querySelectorAll('.breadcrumb [data-page]').forEach(el => {
+                            el.addEventListener('click', function() {
+                                navegarPara(this.dataset.page);
+                            });
+                        });
+                        aulaContainer.querySelectorAll('.breadcrumb [data-disciplina]').forEach(el => {
+                            el.addEventListener('click', function() {
+                                abrirDetalheDisciplina(this.dataset.disciplina);
+                            });
+                        });
+                        const actionsDiv = document.createElement('div');
+                        actionsDiv.className = 'aula-actions';
+                        const btnQuestoes = document.createElement('button');
+                        btnQuestoes.className = 'btn-questoes-aula';
+                        btnQuestoes.textContent = 'Ver questões desta aula';
+                        btnQuestoes.addEventListener('click', function() {
+                            aulaAtual = { disciplinaId: disciplinaEncontrada.id, aulaId: aulaEncontrada.id };
+                            navegarPara('questoes');
+                            const tabBanco = document.querySelector('[data-tab="banco"]');
+                            if (tabBanco) tabBanco.click();
+                            const filtroSelect = document.getElementById('filtroDisciplinaQuestoes');
+                            if (filtroSelect) filtroSelect.value = disciplinaEncontrada.id;
+                            const buscaInput = document.getElementById('buscaQuestoes');
+                            if (buscaInput) buscaInput.value = aulaEncontrada.titulo;
+                            renderBancoQuestoes(disciplinaEncontrada.id, aulaEncontrada.titulo);
+                        });
+                        actionsDiv.appendChild(btnQuestoes);
+                        aulaContainer.appendChild(actionsDiv);
+                        navegarPara('aula');
+                    });
+            }
+
+            // --------------------------------------------------------------
+            // 14. QUESTÕES - Simulador e Banco
+            // --------------------------------------------------------------
+            function preencherFiltroDisciplina() {
+                filtroDisciplinaQuestoes.innerHTML = `<option value="todas">Todas as disciplinas</option>` +
+                    DISCIPLINAS.map(d => `<option value="${d.id}">${d.nome}</option>`).join('');
+            }
+
+            // Renderiza a lista de disciplinas com aulas expansíveis para o simulador
+            function renderSimulador() {
+                let html = '';
+                for (const disc of DISCIPLINAS) {
+                    const questoesDaDisc = questoesMock.filter(q => q.disciplina === disc.id);
+                    if (questoesDaDisc.length === 0) continue;
+                    html += `<div class="simulador-disciplina" data-disciplina="${disc.id}">
+                        <div class="disc-header">
+                            <input type="checkbox" class="disc-check" data-disciplina="${disc.id}" checked />
+                            <span class="disc-nome">${disc.nome}</span>
+                            <span style="font-size:0.8rem;color:var(--text-gray);">(${questoesDaDisc.length} questões)</span>
+                            <button class="toggle-aulas" data-disciplina="${disc.id}">Mostrar aulas</button>
+                        </div>
+                        <div class="aulas-lista aberta">`;
+                    // Agrupar questões por aula
+                    const aulas = {};
+                    for (const q of questoesDaDisc) {
+                        if (!aulas[q.aulaId]) aulas[q.aulaId] = { titulo: q.aulaTitulo, questoes: [] };
+                        aulas[q.aulaId].questoes.push(q);
+                    }
+                    for (const aulaId in aulas) {
+                        const aula = aulas[aulaId];
+                        const todasSelecionadas = aula.questoes.every(q => {
+                            const cb = document.querySelector(`.questao-check[data-id="${q.id}"]`);
+                            return cb ? cb.checked : true;
+                        });
+                        html += `<label style="display:flex;align-items:center;gap:6px;margin:2px 0;">
+                            <input type="checkbox" class="aula-check" data-disciplina="${disc.id}" data-aula="${aulaId}" ${todasSelecionadas ? 'checked' : ''} />
+                            <span style="font-weight:500;">${aula.titulo}</span>
+                            <span style="font-size:0.75rem;color:var(--text-gray);">(${aula.questoes.length} questões)</span>
+                        </label>`;
+                        for (const q of aula.questoes) {
+                            const cbId = `sim-${q.id}`;
+                            const checked = document.querySelector(`#${cbId}`)?.checked !== undefined ? document.querySelector(`#${cbId}`).checked : true;
+                            html += `<div class="questao-item" style="margin-left:24px;display:flex;align-items:center;gap:6px;font-size:0.85rem;">
+                                <input type="checkbox" class="questao-check" data-id="${q.id}" id="${cbId}" ${checked ? 'checked' : ''} />
+                                <span>${q.enunciado}</span>
+                            </div>`;
+                        }
+                    }
+                    html += `</div></div>`;
+                }
+                simuladorContainer.innerHTML = html;
+
+                // Eventos: toggle de aulas
+                simuladorContainer.querySelectorAll('.toggle-aulas').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const discId = this.dataset.disciplina;
+                        const lista = this.closest('.simulador-disciplina').querySelector('.aulas-lista');
+                        lista.classList.toggle('aberta');
+                        this.textContent = lista.classList.contains('aberta') ? 'Ocultar aulas' : 'Mostrar aulas';
+                    });
+                });
+
+                // Evento: checkbox da disciplina seleciona/deseleciona todas as questões e aulas
+                simuladorContainer.querySelectorAll('.disc-check').forEach(cb => {
+                    cb.addEventListener('change', function() {
+                        const discId = this.dataset.disciplina;
+                        const container = this.closest('.simulador-disciplina');
+                        const checks = container.querySelectorAll('.questao-check');
+                        checks.forEach(c => c.checked = this.checked);
+                        const aulaChecks = container.querySelectorAll('.aula-check');
+                        aulaChecks.forEach(c => c.checked = this.checked);
+                    });
+                });
+
+                // Evento: checkbox de aula seleciona/deseleciona as questões daquela aula
+                simuladorContainer.querySelectorAll('.aula-check').forEach(cb => {
+                    cb.addEventListener('change', function() {
+                        const aulaId = this.dataset.aula;
+                        const container = this.closest('.simulador-disciplina');
+                        const checks = container.querySelectorAll(`.questao-check[data-id*="-${aulaId.split('-')[1]}-"]`);
+                        // melhor: percorrer as questões e verificar se a aula corresponde
+                        const questaoChecks = container.querySelectorAll('.questao-check');
+                        for (const qc of questaoChecks) {
+                            const q = questoesMock.find(q => q.id === qc.dataset.id);
+                            if (q && q.aulaId === aulaId) {
+                                qc.checked = this.checked;
+                            }
+                        }
+                        // atualizar disciplina
+                        const discCheck = container.querySelector('.disc-check');
+                        const allChecks = container.querySelectorAll('.questao-check');
+                        const allChecked = Array.from(allChecks).every(c => c.checked);
+                        if (discCheck) discCheck.checked = allChecked;
+                    });
+                });
+
+                // Evento: questão individual atualiza o checkbox da aula e da disciplina
+                simuladorContainer.querySelectorAll('.questao-check').forEach(cb => {
+                    cb.addEventListener('change', function() {
+                        const container = this.closest('.simulador-disciplina');
+                        // atualizar aula
+                        const q = questoesMock.find(q => q.id === this.dataset.id);
+                        if (q) {
+                            const aulaCheck = container.querySelector(`.aula-check[data-aula="${q.aulaId}"]`);
+                            if (aulaCheck) {
+                                const checksAula = container.querySelectorAll(`.questao-check`);
+                                const todasDaAula = [];
+                                for (const c of checksAula) {
+                                    const q2 = questoesMock.find(qq => qq.id === c.dataset.id);
+                                    if (q2 && q2.aulaId === q.aulaId) todasDaAula.push(c);
+                                }
+                                const allChecked = todasDaAula.every(c => c.checked);
+                                aulaCheck.checked = allChecked;
+                            }
+                        }
+                        // atualizar disciplina
+                        const discCheck = container.querySelector('.disc-check');
+                        const allChecks = container.querySelectorAll('.questao-check');
+                        const allChecked = Array.from(allChecks).every(c => c.checked);
+                        if (discCheck) discCheck.checked = allChecked;
+                    });
+                });
+            }
+
+            function selecionarTodasDisciplinasSimulador(selecionar) {
+                document.querySelectorAll('.disc-check').forEach(cb => {
+                    cb.checked = selecionar;
+                    cb.dispatchEvent(new Event('change'));
+                });
+            }
+
+            function gerarSimulado() {
+                const selectedIds = [];
+                document.querySelectorAll('.questao-check:checked').forEach(cb => {
+                    selectedIds.push(cb.dataset.id);
+                });
+                if (selectedIds.length === 0) {
+                    alert('Selecione pelo menos uma questão.');
+                    return;
+                }
+                const questoesSelecionadas = questoesMock.filter(q => selectedIds.includes(q.id));
+                const shuffled = questoesSelecionadas.sort(() => 0.5 - Math.random());
+
+                let html = `<h3 style="margin-bottom:12px;">Simulado - ${shuffled.length} questões</h3>`;
+                shuffled.forEach((q, idx) => {
+                    html += `<div class="questao" data-id="${q.id}">
+                        <div class="enunciado"><strong>${idx+1}.</strong> ${q.enunciado}</div>
+                        <div class="alternativas">
+                            ${q.alternativas.map((alt, i) => `
+                                <label>
+                                    <input type="radio" name="q-${q.id}" value="${String.fromCharCode(65 + i)}" />
+                                    ${String.fromCharCode(65 + i)} - ${alt}
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="resposta-correta" style="display:none;">Resposta correta: ${q.correta} - ${q.explicacao}</div>
+                    </div>`;
+                });
+                html += `<button class="btn-primary" id="corrigirSimulado" style="margin-top:16px;">Corrigir</button>`;
+
+                simuladoResultado.style.display = 'block';
+                simuladoResultado.innerHTML = html;
+
+                document.getElementById('corrigirSimulado')?.addEventListener('click', function() {
+                    const questoesDiv = simuladoResultado.querySelectorAll('.questao');
+                    let acertos = 0;
+                    questoesDiv.forEach(div => {
+                        const id = div.dataset.id;
+                        const q = questoesMock.find(q => q.id === id);
+                        if (!q) return;
+                        const selected = div.querySelector('input[type="radio"]:checked');
+                        const respostaDiv = div.querySelector('.resposta-correta');
+                        if (selected) {
+                            const userAnswer = selected.value;
+                            if (userAnswer === q.correta) {
+                                acertos++;
+                                respostaDiv.style.display = 'block';
+                                respostaDiv.style.color = 'var(--success)';
+                            } else {
+                                respostaDiv.style.display = 'block';
+                                respostaDiv.style.color = '#e74c3c';
+                            }
+                        } else {
+                            respostaDiv.style.display = 'block';
+                            respostaDiv.style.color = '#e74c3c';
+                        }
+                    });
+                    alert(`Você acertou ${acertos} de ${questoesDiv.length} questões.`);
+                });
+            }
+
+            function renderBancoQuestoes(filtroDisciplina = 'todas', busca = '') {
+                const filtroSelect = document.getElementById('filtroDisciplinaQuestoes');
+                const buscaInput = document.getElementById('buscaQuestoes');
+                const disciplina = filtroSelect ? filtroSelect.value : filtroDisciplina;
+                const termo = buscaInput ? buscaInput.value.trim().toLowerCase() : busca.toLowerCase();
+
+                let questoesFiltradas = questoesMock;
+                if (disciplina !== 'todas') {
+                    questoesFiltradas = questoesFiltradas.filter(q => q.disciplina === disciplina);
+                }
+                if (termo !== '') {
+                    questoesFiltradas = questoesFiltradas.filter(q =>
+                        q.enunciado.toLowerCase().includes(termo) ||
+                        q.disciplinaNome.toLowerCase().includes(termo) ||
+                        q.aulaTitulo.toLowerCase().includes(termo)
+                    );
+                }
+
+                if (questoesFiltradas.length === 0) {
+                    bancoQuestoesList.innerHTML = '<p>Nenhuma questão encontrada.</p>';
+                    return;
+                }
+
+                bancoQuestoesList.innerHTML = questoesFiltradas.map(q => `
+                    <div class="questao-item">
+                        <div>
+                            <span class="q-disciplina">${q.disciplinaNome}</span>
+                            <span class="q-aula">Aula: ${q.aulaTitulo}</span>
+                        </div>
+                        <div class="q-enunciado">${q.enunciado}</div>
+                        <div class="q-alternativas">
+                            ${q.alternativas.map((alt, i) => `${String.fromCharCode(65 + i)} - ${alt}`).join(' | ')}
+                        </div>
+                        <div class="q-resposta">Resposta: ${q.correta}</div>
+                    </div>
+                `).join('');
+            }
+
+            // --------------------------------------------------------------
+            // 15. NAVEGAÇÃO ENTRE PÁGINAS
+            // --------------------------------------------------------------
+            function navegarPara(page) {
+                pages.forEach(p => p.classList.remove('active'));
+                const target = document.getElementById(`page-${page}`);
+                if (target) target.classList.add('active');
+
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === page);
+                });
+
+                currentPage = page;
+
+                if (page === 'dashboard') renderDashboard();
+                if (page === 'disciplinas') renderDisciplinas();
+                if (page === 'cronograma') {
+                    renderScheduleFull(currentWeek);
+                    renderCalendar(calendarGridCrono, calMonthYearCrono, calMonth, calYear);
+                }
+                if (page === 'questoes') {
+                    preencherFiltroDisciplina();
+                    renderSimulador();
+                    renderBancoQuestoes();
+                }
+            }
+
+            // --------------------------------------------------------------
+            // 16. BUSCA GLOBAL
+            // --------------------------------------------------------------
+            function buscarGlobal(termo) {
+                const lower = termo.trim().toLowerCase();
+                if (lower === '') return;
+                // Buscar em disciplinas
+                const disc = DISCIPLINAS.find(d => d.nome.toLowerCase().includes(lower));
+                if (disc) {
+                    abrirDetalheDisciplina(disc.id);
+                    return;
+                }
+                // Buscar em aulas
+                for (const d of DISCIPLINAS) {
+                    for (const a of d.aulas) {
+                        if (a.titulo.toLowerCase().includes(lower)) {
+                            abrirDetalheDisciplina(d.id);
+                            return;
+                        }
+                    }
+                }
+                alert('Nenhum resultado encontrado.');
+            }
+
+            // --------------------------------------------------------------
+            // 17. EVENTOS E INICIALIZAÇÃO
+            // --------------------------------------------------------------
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.dataset.page;
+                    if (page === 'aula') return;
+                    navegarPara(page);
+                });
+            });
+
+            // Calendários
+            calPrev.addEventListener('click', function() {
+                if (calMonth === 0) { calMonth = 11; calYear--; }
+                else calMonth--;
+                renderCalendar(calendarGrid, calMonthYear, calMonth, calYear);
+                renderCalendar(calendarGridCrono, calMonthYearCrono, calMonth, calYear);
+            });
+            calNext.addEventListener('click', function() {
+                if (calMonth === 11) { calMonth = 0; calYear++; }
+                else calMonth++;
+                renderCalendar(calendarGrid, calMonthYear, calMonth, calYear);
+                renderCalendar(calendarGridCrono, calMonthYearCrono, calMonth, calYear);
+            });
+            calPrevCrono.addEventListener('click', function() {
+                if (calMonth === 0) { calMonth = 11; calYear--; }
+                else calMonth--;
+                renderCalendar(calendarGrid, calMonthYear, calMonth, calYear);
+                renderCalendar(calendarGridCrono, calMonthYearCrono, calMonth, calYear);
+            });
+            calNextCrono.addEventListener('click', function() {
+                if (calMonth === 11) { calMonth = 0; calYear++; }
+                else calMonth++;
+                renderCalendar(calendarGrid, calMonthYear, calMonth, calYear);
+                renderCalendar(calendarGridCrono, calMonthYearCrono, calMonth, calYear);
+            });
+
+            voltarDisciplinas.addEventListener('click', function() {
+                navegarPara('disciplinas');
+            });
+
+            voltarDaQuestoes.addEventListener('click', function() {
+                if (aulaAtual) {
+                    abrirAula(aulaAtual.aulaId);
+                    aulaAtual = null;
+                } else if (disciplinaSelecionada) {
+                    abrirDetalheDisciplina(disciplinaSelecionada);
+                } else {
+                    navegarPara('dashboard');
+                }
+            });
+
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    const termo = this.value;
+                    buscarGlobal(termo);
+                    this.value = '';
+                }
+            });
+
+            // Abas de questões
+            questoesTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    questoesTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    const tabId = this.dataset.tab;
+                    document.querySelectorAll('.questoes-tab-content').forEach(el => el.classList.remove('active'));
+                    document.getElementById(`tab-${tabId}`).classList.add('active');
+                    if (tabId === 'banco') renderBancoQuestoes();
+                    if (tabId === 'simulador') renderSimulador();
+                });
+            });
+
+            // Selecionar/desmarcar todas
+            selecionarTodasDisciplinas.addEventListener('click', function() {
+                selecionarTodasDisciplinasSimulador(true);
+            });
+            desmarcarTodasDisciplinas.addEventListener('click', function() {
+                selecionarTodasDisciplinasSimulador(false);
+            });
+
+            gerarSimuladoBtn.addEventListener('click', gerarSimulado);
+
+            buscaQuestoes.addEventListener('input', function() {
+                renderBancoQuestoes();
+            });
+            filtroDisciplinaQuestoes.addEventListener('change', function() {
+                renderBancoQuestoes();
+            });
+
+            // Inicializar
+            renderDashboard();
+            renderScheduleFull(currentWeek);
+            renderCalendar(calendarGrid, calMonthYear, calMonth, calYear);
+            renderCalendar(calendarGridCrono, calMonthYearCrono, calMonth, calYear);
+            preencherFiltroDisciplina();
+
+            console.log('WardBook carregado.');
+        })();
+    </script>
+
+</body>
+</html>
